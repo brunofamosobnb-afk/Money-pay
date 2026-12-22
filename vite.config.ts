@@ -14,6 +14,12 @@ export default defineConfig(() => {
           if (source.startsWith('.')) {
             const baseName = path.basename(source);
             const rootDir = import.meta.dirname;
+            if (baseName === 'types') {
+              const typesIndex = path.resolve(rootDir, 'index.ts');
+              if (fs.existsSync(typesIndex)) {
+                return typesIndex;
+              }
+            }
             const candidates = [
               path.resolve(rootDir, `${baseName}.tsx`),
               path.resolve(rootDir, `${baseName}.ts`),
