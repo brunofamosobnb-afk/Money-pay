@@ -2301,7 +2301,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [user, setLang, pushToast],
   );
 
-    const submitKyc = useCallback(
+      const submitKyc = useCallback(
     async ({
       fullName,
       dateOfBirth,
@@ -2330,26 +2330,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         pushToast({ type: 'error', title: 'Preencha todos os dados obrigatórios do documento.' });
         return;
       }
+
+      const CLOUD_NAME = 'vq0qmpyp';
+      const UPLOAD_PRESET = 'moneypay_kyc';
+
+      const uploadToCloudinary = async (file: File): Promise<string> => {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', UPLOAD_PRESET);
+        formData.append('folder', `kyc/${user.uid}`);
+
+        const res = await fetch(`https://cloudinary.com{CLOUD_NAME}/image/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+        if (!res.ok) {
+          throw new Error('Falha ao enviar imagem para o Cloudinary.');
+        }
+        const data = (await res.json()) as { secure_url?: string };
+        return data.secure_url || '';
+      };
+
       try {
         let kycFrontUrl = '';
         let kycBackUrl = '';
         let kycSelfieUrl = '';
 
-        if (frontFile) {
-          const frontRef = ref(storage, `kyc/${user.uid}/front_${Date.now()}_${frontFile.name}`);
-          await uploadBytes(frontRef, frontFile);
-          kycFrontUrl = await getDownloadURL(frontRef);
-        }
-        if (backFile) {
-          const backRef = ref(storage, `kyc/${user.uid}/back_${Date.now()}_${backFile.name}`);
-          await uploadBytes(backRef, backFile);
-          kycBackUrl = await getDownloadURL(backRef);
-        }
-        if (selfieFile) {
-          const selfieRef = ref(storage, `kyc/${user.uid}/selfie_${Date.now()}_${selfieFile.name}`);
-          await uploadBytes(selfieRef, selfieFile);
-          kycSelfieUrl = await getDownloadURL(selfieRef);
-        }
+        if (frontFile) kycFrontUrl = await uploadToCloudinary(frontFile);
+        if (backFile) kycBackUrl = await uploadToCloudinary(backFile);
+        if (selfieFile) kycSelfieUrl = await uploadToCloudinary(selfieFile);
 
         await updateDoc(doc(db, 'users', user.uid), {
           fullName: fullName.trim().slice(0, 120),
