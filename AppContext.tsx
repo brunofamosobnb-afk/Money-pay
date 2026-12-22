@@ -2340,8 +2340,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         formData.append('upload_preset', UPLOAD_PRESET);
         formData.append('folder', `kyc/${user.uid}`);
 
-                const res = await fetch('https://cloudinary.com', {
-          method: 'POST',
+           const res = await fetch(
+          ['https://cloudinary.com', 'v1_1', 'vq0qmpyp', 'image', 'upload'].join('/'),
+          {
+
+         method: 'POST',
           body: formData,
         });
 
