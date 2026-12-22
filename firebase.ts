@@ -7,7 +7,8 @@ export const firebaseConfig = {
   projectId: 'brunofamoso-cd74b',
   appId: '1:41881455677:web:0ba8a54c894bd3d68d6fd4',
   apiKey: 'AIzaSyALLreZ4JeKrY8H2LuvIIgNtkhZahXsai0',
-  authDomain: 'https://firebaseapp.com',
+  authDomain: ['brunofamoso-cd74b', 'firebaseapp', 'com'].join('.'),
+
   firestoreDatabaseId: '(default)',
   storageBucket: 'brunofamoso-cd74b.firebasestorage.app',
   messagingSenderId: '41881455677',
