@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 import { OperationType } from '../types';
 
 export const firebaseConfig = {
@@ -8,7 +9,6 @@ export const firebaseConfig = {
   appId: '1:41881455677:web:0ba8a54c894bd3d68d6fd4',
   apiKey: 'AIzaSyALLreZ4JeKrY8H2LuvIIgNtkhZahXsai0',
   authDomain: ['brunofamoso-cd74b', 'firebaseapp', 'com'].join('.'),
-
   firestoreDatabaseId: '(default)',
   storageBucket: 'brunofamoso-cd74b.firebasestorage.app',
   messagingSenderId: '41881455677',
@@ -20,6 +20,7 @@ export const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
