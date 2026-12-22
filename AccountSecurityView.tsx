@@ -24,14 +24,12 @@ export const AccountSecurityView: React.FC = () => {
   const [twoFactor, setTwoFactor] = useState(Boolean(profile?.twoFactorEnabled));
   const [preferredLang, setPreferredLang] = useState<LanguageCode>(profile?.preferredLang || 'pt');
 
-  // KYC form
   const [kycFullName, setKycFullName] = useState(profile?.fullName || '');
   const [kycDob, setKycDob] = useState(profile?.dateOfBirth || '');
   const [kycCountry, setKycCountry] = useState(profile?.country || 'Angola');
   const [docType, setDocType] = useState(profile?.kycDocumentType || 'Bilhete de Identidade (BI)');
   const [docNumber, setDocNumber] = useState(profile?.kycDocumentNumber || '');
 
-  // 3 fotos KYC (Frontal, Traseira e Selfie com documento)
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
   const [selfieFile, setSelfieFile] = useState<File | null>(null);
@@ -127,7 +125,6 @@ export const AccountSecurityView: React.FC = () => {
   return (
     <div className="grid lg:grid-cols-12 gap-6">
       <div className="lg:col-span-7 space-y-6">
-        {/* Profile Settings */}
         <section className="rounded-xl bg-white dark:bg-[#0A192F] border border-slate-200 dark:border-slate-800 p-6">
           <h1 className="font-display text-lg font-bold text-[#0A192F] dark:text-white">
             Perfil pessoal e preferências
@@ -223,9 +220,7 @@ export const AccountSecurityView: React.FC = () => {
             </div>
           </form>
         </section>
-
-        {/* Enhanced KYC */}
-        <section className="rounded-xl bg-white dark:bg-[#0A192F] border border-slate-200 dark:border-slate-800 p-6">
+                <section className="rounded-xl bg-white dark:bg-[#0A192F] border border-slate-200 dark:border-slate-800 p-6">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-600" />
@@ -242,3 +237,190 @@ export const AccountSecurityView: React.FC = () => {
                   : 'text-amber-600 dark:text-amber-400'
               }`}
             >
+              Estado: {statusLabelPt(kycState)}
+            </span>
+          </div>
+
+          <p className="text-xs text-slate-500 mt-2">
+            A aprovação do KYC desbloqueia o Cartão Digital MONEY PAY e limites completos de operação.
+          </p>
+
+          {kycError && (
+            <div className="mt-3 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-600 dark:text-red-400">
+              {kycError}
+            </div>
+          )}
+
+          <form onSubmit={(e) => void handleKyc(e)} className="mt-4 grid sm:grid-cols-2 gap-3.5">
+            <div className="sm:col-span-2">
+              <label className="block text-xs text-slate-500 mb-1">Nome completo</label>
+              <input
+                required
+                type="text"
+                value={kycFullName}
+                onChange={(e) => setKycFullName(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#07111F] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">Data de nascimento</label>
+              <input
+                required
+                type="date"
+                value={kycDob}
+                onChange={(e) => setKycDob(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#07111F] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">País de residência</label>
+              <input
+                required
+                type="text"
+                value={kycCountry}
+                onChange={(e) => setKycCountry(e.target.value)}
+                placeholder="Ex: Angola, Portugal, Brasil..."
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#07111F] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">Tipo de documento</label>
+              <select
+                value={docType}
+                onChange={(e) => setDocType(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#07111F] text-sm"
+              >
+                <option>Bilhete de Identidade (BI)</option>
+                <option>Passaporte</option>
+                <option>Cartão de Cidadão</option>
+                <option>Título de Residência</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">Número do documento</label>
+              <input
+                required
+                type="text"
+                value={docNumber}
+                onChange={(e) => setDocNumber(e.target.value)}
+                placeholder="Ex: 001234567LA012"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#07111F] text-sm font-mono"
+              />
+            </div>
+
+            <div className="sm:col-span-2 p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07111F] space-y-2">
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-[#0A192F] dark:text-white">
+                <FileImage className="w-4 h-4 text-emerald-600" />
+                1. Fotografia frontal do documento *
+              </label>
+              <input
+                required
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleFileChange(e.target.files?.[0], setFrontFile, setFrontPreview)}
+                className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-slate-800 file:text-xs file:font-semibold file:text-[#0A192F] dark:file:text-white"
+              />
+              {frontPreview && (
+                <img
+                  src={frontPreview}
+                  alt="Frente do documento"
+                  className="mt-2 h-28 w-auto rounded-lg border border-slate-300 dark:border-slate-700 object-cover"
+                />
+              )}
+            </div>
+
+            <div className="sm:col-span-2 p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07111F] space-y-2">
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-[#0A192F] dark:text-white">
+                <FileImage className="w-4 h-4 text-emerald-600" />
+                2. Fotografia traseira (verso) do documento *
+              </label>
+              <input
+                required
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleFileChange(e.target.files?.[0], setBackFile, setBackPreview)}
+                className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-slate-800 file:text-xs file:font-semibold file:text-[#0A192F] dark:file:text-white"
+              />
+              {backPreview && (
+                <img
+                  src={backPreview}
+                  alt="Verso do documento"
+                  className="mt-2 h-28 w-auto rounded-lg border border-slate-300 dark:border-slate-700 object-cover"
+                />
+              )}
+            </div>
+
+            <div className="sm:col-span-2 p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#07111F] space-y-2">
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-[#0A192F] dark:text-white">
+                <Camera className="w-4 h-4 text-emerald-600" />
+                3. Selfie do titular a segurar e mostrar o documento *
+              </label>
+              <p className="text-[11px] text-slate-500">
+                O seu rosto e os dados principais do documento devem estar nítidos e bem iluminados.
+              </p>
+              <input
+                required
+                type="file"
+                accept="image/*"
+                capture="user"
+                onChange={(e) => handleFileChange(e.target.files?.[0], setSelfieFile, setSelfiePreview)}
+                className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-slate-800 file:text-xs file:font-semibold file:text-[#0A192F] dark:file:text-white"
+              />
+              {selfiePreview && (
+                <img
+                  src={selfiePreview}
+                  alt="Selfie com documento"
+                  className="mt-2 h-28 w-auto rounded-lg border border-slate-300 dark:border-slate-700 object-cover"
+                />
+              )}
+            </div>
+
+            <label className="sm:col-span-2 flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 dark:bg-[#07111F] border border-slate-200 dark:border-slate-800 cursor-pointer text-xs">
+              <input
+                required
+                type="checkbox"
+                checked={selfieConfirmed}
+                onChange={(e) => setSelfieConfirmed(e.target.checked)}
+                className="mt-0.5 accent-emerald-600"
+              />
+              <span className="text-slate-600 dark:text-slate-300">
+                Declaro que os documentos enviados são autênticos, pertencem a mim e as imagens estão legíveis.
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={submittingKyc}
+              className="sm:col-span-2 py-2.5 rounded-lg bg-[#0A192F] dark:bg-emerald-600 text-white text-sm font-semibold hover:opacity-90 transition disabled:opacity-50"
+            >
+              {submittingKyc ? 'A enviar documentos...' : 'Submeter verificação KYC'}
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <div className="lg:col-span-5">
+        <section className="rounded-xl bg-white dark:bg-[#0A192F] border border-slate-200 dark:border-slate-800 p-6">
+          <div className="flex items-center gap-2 mb-4">
+            <MonitorSmartphone className="w-4 h-4 text-emerald-600" />
+            <h2 className="font-display text-base font-semibold text-[#0A192F] dark:text-white">
+              Dispositivos e sessões ativas
+            </h2>
+          </div>
+
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {sessions.length === 0 ? (
+              <p className="text-xs text-slate-500">Nenhuma sessão adicional registada.</p>
+            ) : (
+              sessions.map((s) => (
+                <div key={s.id} className="py-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-[#0A192F] dark:text-white">
+                      {s.device} · {s.browser}
+                    </p>
+                    <p className="text-xs text-slate-500">
+
