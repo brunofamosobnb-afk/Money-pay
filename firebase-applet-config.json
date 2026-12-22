@@ -1,12 +1,12 @@
 {
-  "projectId": "waking-veld-qm2sj",
-  "appId": "1:935123113091:web:3b9404abbdefda85bbb7b6",
-  "apiKey": "AIzaSyAB62ydgPjzdYoURUh5D0msZXdmjwe0Dvs",
-  "authDomain": "waking-veld-qm2sj.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-71bce536-f7c7-45de-a434-a75306490956",
-  "storageBucket": "waking-veld-qm2sj.firebasestorage.app",
-  "messagingSenderId": "935123113091",
-  "measurementId": "",
-  "oAuthClientId": "935123113091-6j2vcjcolmrhsm8q7ofibec4s1n57cla.apps.googleusercontent.com",
+  "projectId": "brunofamoso-cd74b",
+  "appId": "1:418811455677:web:0ba8a54c894bd3d68d6fd4",
+  "apiKey": "AIzaSyALLreZ4JeKrY8H2LuvIIgNtkhZahXsai0",
+  "authDomain": "brunofamoso-cd74b.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "brunofamoso-cd74b.firebasestorage.app",
+  "messagingSenderId": "418811455677",
+  "measurementId": "G-CEG47LF9KY",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }
