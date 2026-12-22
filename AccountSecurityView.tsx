@@ -1,38 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, MonitorSmartphone, ShieldCheck, Trash2 } from 'lucide-react';
-import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { Camera, FileImage, MonitorSmartphone, ShieldCheck, Trash2 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
-import { db } from '../../lib/firebase';
 import { LanguageCode } from '../../types';
 import { formatDateTime, statusLabelPt } from '../../lib/format';
 import { PWAInstallButton } from '../BrandMark';
-
-async function compressImageToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxWidth = 900;
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(String(event.target?.result || ''));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.65));
-      };
-      img.onerror = () => reject(new Error('Falha ao ler imagem'));
-      img.src = String(event.target?.result || '');
-    };
-    reader.onerror = () => reject(new Error('Falha ao abrir ficheiro'));
-    reader.readAsDataURL(file);
-  });
-}
 
 export const AccountSecurityView: React.FC = () => {
   const {
@@ -44,7 +15,6 @@ export const AccountSecurityView: React.FC = () => {
     updateAccountProfile,
     submitKyc,
     revokeSession,
-    pushToast,
   } = useApp();
 
   const [fullName, setFullName] = useState(profile?.fullName || '');
@@ -60,12 +30,20 @@ export const AccountSecurityView: React.FC = () => {
   const [kycCountry, setKycCountry] = useState(profile?.country || 'Angola');
   const [docType, setDocType] = useState(profile?.kycDocumentType || 'Bilhete de Identidade (BI)');
   const [docNumber, setDocNumber] = useState(profile?.kycDocumentNumber || '');
+
+  // 3 fotos KYC (Frontal, Traseira e Selfie com documento)
+  const [frontFile, setFrontFile] = useState<File | null>(null);
+  const [backFile, setBackFile] = useState<File | null>(null);
+  const [selfieFile, setSelfieFile] = useState<File | null>(null);
+
   const [frontPreview, setFrontPreview] = useState<string>('');
   const [backPreview, setBackPreview] = useState<string>('');
   const [selfiePreview, setSelfiePreview] = useState<string>('');
+
   const [selfieConfirmed, setSelfieConfirmed] = useState(Boolean(profile?.kycSelfieConfirmed));
   const [saving, setSaving] = useState(false);
   const [submittingKyc, setSubmittingKyc] = useState(false);
+  const [kycError, setKycError] = useState<string | null>(null);
 
   useEffect(() => {
     if (profile) {
@@ -80,28 +58,22 @@ export const AccountSecurityView: React.FC = () => {
       if (profile.country) setKycCountry(profile.country);
       if (profile.kycDocumentType) setDocType(profile.kycDocumentType);
       if (profile.kycDocumentNumber) setDocNumber(profile.kycDocumentNumber);
-      const raw = profile as unknown as Record<string, string>;
-      if (raw.kycFrontImage) setFrontPreview(raw.kycFrontImage);
-      if (raw.kycBackImage) setBackPreview(raw.kycBackImage);
-      if (raw.kycSelfieImage) setSelfiePreview(raw.kycSelfieImage);
       setSelfieConfirmed(Boolean(profile.kycSelfieConfirmed));
     }
   }, [profile]);
 
-  const handlePhotoSelect = async (
+  const handleFileChange = (
     file: File | undefined,
-    setter: React.Dispatch<React.SetStateAction<string>>,
+    setFile: React.Dispatch<React.SetStateAction<File | null>>,
+    setPreview: React.Dispatch<React.SetStateAction<string>>,
   ) => {
     if (!file) return;
-    try {
-      const base64 = await compressImageToBase64(file);
-      setter(base64);
-    } catch {
-      pushToast({
-        type: 'error',
-        title: 'Erro na imagem',
-        description: 'Não foi possível processar esta fotografia. Tenta outra imagem.',
-      });
+    setFile(file);
+    if (file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file);
+      setPreview(url);
+    } else {
+      setPreview('');
     }
   };
 
@@ -124,33 +96,27 @@ export const AccountSecurityView: React.FC = () => {
 
   const handleKyc = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!frontPreview || !backPreview || !selfiePreview) {
-      pushToast({
-        type: 'warning',
-        title: 'Fotografias obrigatórias',
-        description: 'Carrega a frente do documento, o verso e a selfie antes de submeter.',
-      });
+    setKycError(null);
+
+    if (!frontFile || !backFile || !selfieFile) {
+      setKycError('Por favor, anexe as 3 fotografias obrigatórias: frente, verso e selfie a mostrar o documento.');
       return;
     }
+
     setSubmittingKyc(true);
     try {
-      if (user?.uid) {
-        await updateDoc(doc(db, 'users', user.uid), {
-          kycFrontImage: frontPreview,
-          kycBackImage: backPreview,
-          kycSelfieImage: selfiePreview,
-          updatedAt: serverTimestamp(),
-        });
-      }
       await submitKyc({
         fullName: kycFullName,
         dateOfBirth: kycDob,
         country: kycCountry,
         docType,
         docNumber,
-        docFileName: 'frente_verso_selfie_anexados.jpg',
+        docFileName: `${frontFile.name} | ${backFile.name} | ${selfieFile.name}`,
+        frontFile,
+        backFile,
+        selfieFile,
         selfieConfirmed: true,
-      });
+      } as Parameters<typeof submitKyc>[0]);
     } finally {
       setSubmittingKyc(false);
     }
@@ -249,3 +215,30 @@ export const AccountSecurityView: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleTheme}
+                className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium"
+              >
+                Alternar para tema {theme === 'dark' ? 'claro' : 'escuro'}
+              </button>
+              <PWAInstallButton label="Instalar MONEY PAY" />
+            </div>
+          </form>
+        </section>
+
+        {/* Enhanced KYC */}
+        <section className="rounded-xl bg-white dark:bg-[#0A192F] border border-slate-200 dark:border-slate-800 p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-emerald-600" />
+              <h2 className="font-display text-base font-semibold text-[#0A192F] dark:text-white">
+                Verificação de identidade (KYC / AML)
+              </h2>
+            </div>
+            <span
+              className={`text-xs font-semibold ${
+                kycState === 'verified'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : kycState === 'rejected'
+                  ? 'text-red-500'
+                  : 'text-amber-600 dark:text-amber-400'
+              }`}
+            >
