@@ -98,23 +98,6 @@ function AppShell() {
     <LegalNavProvider value={{ openLegalDoc, closeLegalDoc }}>
       {!user ? (
         <LandingView onOpenAuth={openAuth} />
-      ) : !user.emailVerified ? (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#07111F] p-6">
-          <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#0A192F] border border-slate-200 dark:border-slate-800 p-8 text-center space-y-4">
-            <h1 className="font-display text-xl font-bold text-[#0A192F] dark:text-white">
-              Confirma o teu email
-            </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Enviámos uma ligação de verificação para <strong>{user.email}</strong>. Por segurança financeira, valida o email antes de aceder às tuas carteiras e recarrega a página.
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full py-2.5 rounded-lg bg-[#0A192F] dark:bg-emerald-600 text-white text-sm font-semibold"
-            >
-              Já verifiquei o email
-            </button>
-          </div>
-        </div>
       ) : (
         <DashboardLayout activeView={activeView} onSelectView={setActiveView}>
           {activeView === 'overview' && <OverviewView onNavigate={setActiveView} />}
