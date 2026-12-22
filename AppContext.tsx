@@ -29,6 +29,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
   AdminMemberRecord,
   AppNotification,
@@ -88,6 +89,7 @@ import {
   firebaseConfig,
   googleProvider,
   handleFirestoreError,
+  storage,
 } from '../lib/firebase';
 import {
   DEFAULT_BANK_DETAILS,
@@ -2299,7 +2301,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [user, setLang, pushToast],
   );
 
-  const submitKyc = useCallback(
+    const submitKyc = useCallback(
     async ({
       fullName,
       dateOfBirth,
@@ -2307,6 +2309,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       docType,
       docNumber,
       docFileName,
+      frontFile,
+      backFile,
+      selfieFile,
       selfieConfirmed,
     }: {
       fullName: string;
@@ -2315,25 +2320,52 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       docType: string;
       docNumber: string;
       docFileName?: string;
+      frontFile?: File | null;
+      backFile?: File | null;
+      selfieFile?: File | null;
       selfieConfirmed: boolean;
     }) => {
       if (!user) return;
-      if (!docNumber.trim() || !fullName.trim() || !country.trim()) {
-        pushToast({ type: 'error', title: 'Preenche todos os campos obrigatórios do KYC.' });
+      if (!docNumber.trim() || !fullName.trim()) {
+        pushToast({ type: 'error', title: 'Preencha todos os dados obrigatórios do documento.' });
         return;
       }
       try {
+        let kycFrontUrl = '';
+        let kycBackUrl = '';
+        let kycSelfieUrl = '';
+
+        if (frontFile) {
+          const frontRef = ref(storage, `kyc/${user.uid}/front_${Date.now()}_${frontFile.name}`);
+          await uploadBytes(frontRef, frontFile);
+          kycFrontUrl = await getDownloadURL(frontRef);
+        }
+        if (backFile) {
+          const backRef = ref(storage, `kyc/${user.uid}/back_${Date.now()}_${backFile.name}`);
+          await uploadBytes(backRef, backFile);
+          kycBackUrl = await getDownloadURL(backRef);
+        }
+        if (selfieFile) {
+          const selfieRef = ref(storage, `kyc/${user.uid}/selfie_${Date.now()}_${selfieFile.name}`);
+          await uploadBytes(selfieRef, selfieFile);
+          kycSelfieUrl = await getDownloadURL(selfieRef);
+        }
+
         await updateDoc(doc(db, 'users', user.uid), {
           fullName: fullName.trim().slice(0, 120),
-          dateOfBirth: dateOfBirth.slice(0, 32),
+          dateOfBirth: dateOfBirth.slice(0, 30),
           country: country.trim().slice(0, 80),
           kycStatus: 'pending',
           kycDocumentType: docType.slice(0, 60),
-          kycDocumentNumber: docNumber.trim().slice(0, 64),
-          kycDocumentFileName: (docFileName || '').slice(0, 120),
+          kycDocumentNumber: docNumber.trim().slice(0, 60),
+          kycDocumentFileName: (docFileName || '').slice(0, 240),
+          ...(kycFrontUrl ? { kycFrontUrl } : {}),
+          ...(kycBackUrl ? { kycBackUrl } : {}),
+          ...(kycSelfieUrl ? { kycSelfieUrl } : {}),
           kycSelfieConfirmed: selfieConfirmed,
           updatedAt: serverTimestamp(),
         });
+
         await createNotification(
           user.uid,
           'KYC submetido para análise',
