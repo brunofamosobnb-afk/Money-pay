@@ -8,6 +8,30 @@ import {VitePWA} from 'vite-plugin-pwa';
 export default defineConfig(() => {
   return {
     plugins: [
+      {
+        name: 'flat-root-resolver',
+        resolveId(source) {
+          if (source.startsWith('.')) {
+            const baseName = path.basename(source);
+            const rootDir = import.meta.dirname;
+            const candidates = [
+              path.resolve(rootDir, `${baseName}.tsx`),
+              path.resolve(rootDir, `${baseName}.ts`),
+              path.resolve(rootDir, `${baseName}.jsx`),
+              path.resolve(rootDir, `${baseName}.js`),
+              path.resolve(rootDir, `${baseName}.json`),
+              path.resolve(rootDir, `${baseName}.css`),
+              path.resolve(rootDir, baseName),
+            ];
+            for (const file of candidates) {
+              if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+                return file;
+              }
+            }
+          }
+          return null;
+        },
+      },
       react(),
       tailwindcss(),
       VitePWA({
@@ -58,7 +82,7 @@ export default defineConfig(() => {
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses:,
                 },
               },
             },
@@ -72,7 +96,7 @@ export default defineConfig(() => {
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses:,
                 },
               },
             },
@@ -82,9 +106,6 @@ export default defineConfig(() => {
           enabled: false,
         },
       }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
