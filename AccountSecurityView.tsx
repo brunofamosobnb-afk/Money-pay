@@ -413,7 +413,7 @@ export const AccountSecurityView: React.FC = () => {
           </div>
 
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {sessions.length === 0 ? (
+                      {sessions.length === 0 ? (
               <p className="text-xs text-slate-500">Nenhuma sessão adicional registada.</p>
             ) : (
               sessions.map((s) => (
@@ -423,4 +423,22 @@ export const AccountSecurityView: React.FC = () => {
                       {s.device} · {s.browser}
                     </p>
                     <p className="text-xs text-slate-500">
-
+                      {formatDateTime(s.lastActiveAt || s.createdAt)} · {s.environment}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => void revokeSession(s.id)}
+                    aria-label="Encerrar sessão"
+                    className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
