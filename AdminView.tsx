@@ -1271,6 +1271,47 @@ export const AdminView: React.FC = () => {
                         <p className="font-mono text-slate-500 mt-0.5">
                           AOA: {getWalletBalance(u, 'AOA').toFixed(0)} · EUR: {getWalletBalance(u, 'EUR').toFixed(2)} · USD: {getWalletBalance(u, 'USD').toFixed(2)} · USDT: {getWalletBalance(u, 'USDT').toFixed(2)} · USDC: {getWalletBalance(u, 'USDC').toFixed(2)} · ETH: {getWalletBalance(u, 'ETH').toFixed(4)}
                         </p>
+                                                {(u as unknown as Record<string, string>).kycDocumentNumber && (
+                          <p className="text-[11px] text-slate-500 mt-1">
+                            Doc: {(u as unknown as Record<string, string>).kycDocumentType} ·{' '}
+                            <span className="font-mono font-semibold">
+                              {(u as unknown as Record<string, string>).kycDocumentNumber}
+                            </span>
+                          </p>
+                        )}
+                        <div className="flex flex-wrap gap-2 mt-1.5">
+                          {(u as unknown as Record<string, string>).kycFrontUrl && (
+                            <a
+                              href={(u as unknown as Record<string, string>).kycFrontUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                            >
+                              Ver Frente
+                            </a>
+                          )}
+                          {(u as unknown as Record<string, string>).kycBackUrl && (
+                            <a
+                              href={(u as unknown as Record<string, string>).kycBackUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                            >
+                              Ver Verso
+                            </a>
+                          )}
+                          {(u as unknown as Record<string, string>).kycSelfieUrl && (
+                            <a
+                              href={(u as unknown as Record<string, string>).kycSelfieUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                            >
+                              Ver Selfie c/ Doc
+                            </a>
+                          )}
+                        </div>
+
                       </div>
                       <select
                         value={u.kycStatus}
