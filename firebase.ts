@@ -1,12 +1,23 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
 import { OperationType } from '../types';
 
+export const firebaseConfig = {
+  projectId: 'brunofamoso-cd74b',
+  appId: '1:41881455677:web:0ba8a54c894bd3d68d6fd4',
+  apiKey: 'AIzaSyALLreZ4JeKrY8H2LuvIIgNtkhZahXsai0',
+  authDomain: 'https://firebaseapp.com',
+  firestoreDatabaseId: '(default)',
+  storageBucket: 'brunofamoso-cd74b.firebasestorage.app',
+  messagingSenderId: '41881455677',
+  measurementId: 'G-CEG47LF9KY',
+  oAuthClientId: '',
+  recaptchaSiteKey: '',
+};
+
 const app = initializeApp(firebaseConfig);
-export { firebaseConfig };
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
